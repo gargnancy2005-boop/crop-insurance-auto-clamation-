@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Claim</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(to right, #43cea2, #185a9d);
+            min-height: 100vh;
+        }
+        .card-box {
+            border-radius: 20px;
+        }
+        #preview {
+            max-width: 250px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container py-5">
+    <div class="card card-box p-4 shadow-lg">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="text-success">🌾 Smart Insurance Claim</h2>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Back</a>
+        </div>
+
+        {% if error %}
+        <div class="alert alert-danger text-center">{{ error }}</div>
+        {% endif %}
+
+        <form method="POST" enctype="multipart/form-data">
+            <select class="form-control mb-3" name="crop" required>
+                <option value="wheat">🌾 Wheat</option>
+                <option value="rice">🌱 Rice</option>
+                <option value="corn">🌽 Corn</option>
+            </select>
+
+            <input type="text" class="form-control mb-3" name="location" placeholder="Enter City for Weather (e.g. Delhi)">
+
+            <input type="file" class="form-control mb-3" name="image" accept=".png,.jpg,.jpeg,.webp" onchange="preview(event)" required>
+
+            <div class="text-center">
+                <img id="preview" class="mb-3 rounded shadow">
+            </div>
+
+            <input type="text" class="form-control mb-3" name="gst" placeholder="GST Number">
+
+            <button class="btn btn-success w-100">Submit Claim</button>
+        </form>
+    </div>
+</div>
+
+<script>
+function preview(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function() {
+        const img = document.getElementById("preview");
+        img.src = reader.result;
+        img.style.display = "inline-block";
+    };
+    reader.readAsDataURL(file);
+}
+</script>
+
+</body>
+</html>

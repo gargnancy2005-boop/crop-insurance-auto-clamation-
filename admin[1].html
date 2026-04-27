@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Panel</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(to right, #232526, #414345);
+            min-height: 100vh;
+            color: white;
+        }
+        .table-box {
+            background: white;
+            color: black;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+        .badge-approved { background: #198754; }
+        .badge-pending { background: #ffc107; color: black; }
+        .badge-rejected { background: #dc3545; }
+    </style>
+</head>
+<body>
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>🛠 Admin Panel</h2>
+        <a href="{{ url_for('logout') }}" class="btn btn-danger">Logout</a>
+    </div>
+
+    <div class="table-box shadow p-4">
+        <h4 class="mb-3">All Claims</h4>
+
+        <form method="GET" class="row g-2 mb-4">
+            <div class="col-md-4">
+                <input type="text" name="search" value="{{ search }}" class="form-control" placeholder="Search by farmer username">
+            </div>
+            <div class="col-md-3">
+                <select name="status" class="form-control">
+                    <option value="">All Status</option>
+                    <option value="Pending" {% if status_filter == "Pending" %}selected{% endif %}>Pending</option>
+                    <option value="Approved" {% if status_filter == "Approved" %}selected{% endif %}>Approved</option>
+                    <option value="Rejected" {% if status_filter == "Rejected" %}selected{% endif %}>Rejected</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select name="crop" class="form-control">
+                    <option value="">All Crops</option>
+                    <option value="wheat" {% if crop_filter == "wheat" %}selected{% endif %}>Wheat</option>
+                    <option value="rice" {% if crop_filter == "rice" %}selected{% endif %}>Rice</option>
+                    <option value="corn" {% if crop_filter == "corn" %}selected{% endif %}>Corn</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button class="btn btn-dark w-100">Filter</button>
+            </div>
+        </form>
+
+        <div class="table-responsive">
+            <table class="table table-bordered align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>User</th>
+                        <th>Date</th>
+                        <th>Crop</th>
+                        <th>Damage</th>
+                        <th>Type</th>
+                        <th>Confidence</th>
+                        <th>Weather</th>
+                        <th>Claim</th>
+                        <th>Status</th>
+                        <th>Image</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in claims %}
+                    <tr>
+                        <td>{{ c.id }}</td>
+                        <td>{{ c.user }}</td>
+                        <td>{{ c.created_at if c.created_at else "N/A" }}</td>
+                        <td>{{ c.crop }}</td>
+                        <td>{{ c.damage }}%</td>
+                        <td>{{ c.damage_type }}</td>
+                        <td>{{ c.confidence }}%</td>
+                        <td>{{ c.weather }}</td>
+                        <td>₹{{ c.claim }}</td>
+                        <td>
+                            {% if c.status == "Approved" %}
+                                <span class="badge badge-approved">{{ c.status }}</span>
+                            {% elif c.status == "Rejected" %}
+                                <span class="badge badge-rejected">{{ c.status }}</span>
+                            {% else %}
+                                <span class="badge badge-pending">{{ c.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if c.image_path %}
+                            <a href="{{ url_for('uploaded_file', filename=c.image_path) }}" target="_blank" class="btn btn-sm btn-secondary">View</a>
+                            {% else %}
+                            N/A
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('update_claim', claim_id=c.id, status='Approved') }}" class="btn btn-sm btn-success mb-1">Approve</a>
+                            <a href="{{ url_for('update_claim', claim_id=c.id, status='Rejected') }}" class="btn btn-sm btn-danger mb-1">Reject</a>
+                            <a href="{{ url_for('download', claim_id=c.id) }}" class="btn btn-sm btn-primary">PDF</a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="12" class="text-center">No claims found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

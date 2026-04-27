@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(to right, #11998e, #38ef7d);
+            min-height: 100vh;
+        }
+        .card-stat {
+            border-radius: 20px;
+            transition: 0.3s;
+        }
+        .card-stat:hover {
+            transform: translateY(-6px);
+        }
+        .claims-table {
+            border-radius: 20px;
+            overflow: hidden;
+            background: white;
+        }
+        .badge-approved { background: #198754; }
+        .badge-pending { background: #ffc107; color: black; }
+        .badge-rejected { background: #dc3545; }
+    </style>
+</head>
+<body>
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-white">🌾 Farmer Dashboard</h2>
+        <div>
+            <a href="{{ url_for('claim') }}" class="btn btn-dark">Apply New Claim</a>
+            <a href="{{ url_for('logout') }}" class="btn btn-danger">Logout</a>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="card card-stat p-4 text-center shadow">
+                <h5>Total Claims</h5>
+                <h2>{{ total_claims }}</h2>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card card-stat p-4 text-center shadow">
+                <h5>Approved</h5>
+                <h2 class="text-success">{{ approved }}</h2>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card card-stat p-4 text-center shadow">
+                <h5>Pending</h5>
+                <h2 class="text-warning">{{ pending }}</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="claims-table shadow p-4">
+        <h4 class="mb-3">My Claim History</h4>
+        <div class="table-responsive">
+            <table class="table table-bordered align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Date</th>
+                        <th>Crop</th>
+                        <th>Damage</th>
+                        <th>Claim</th>
+                        <th>Status</th>
+                        <th>Report</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for claim in user_claims %}
+                    <tr>
+                        <td>{{ claim.id }}</td>
+                        <td>{{ claim.created_at if claim.created_at else "N/A" }}</td>
+                        <td>{{ claim.crop }}</td>
+                        <td>{{ claim.damage }}%</td>
+                        <td>₹{{ claim.claim }}</td>
+                        <td>
+                            {% if claim.status == "Approved" %}
+                                <span class="badge badge-approved">{{ claim.status }}</span>
+                            {% elif claim.status == "Rejected" %}
+                                <span class="badge badge-rejected">{{ claim.status }}</span>
+                            {% else %}
+                                <span class="badge badge-pending">{{ claim.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('download', claim_id=claim.id) }}" class="btn btn-sm btn-primary">PDF</a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center">No claims submitted yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
